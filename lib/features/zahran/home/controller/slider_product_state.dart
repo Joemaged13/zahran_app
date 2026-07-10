@@ -7,9 +7,9 @@ final class SliderProductInitial extends SliderProductState {}
 final class SliderProductLoading extends SliderProductState {}
 
 final class SliderProductSuccess extends SliderProductState {
-  SliderProductSuccess(this.sliders);
+  SliderProductSuccess(this.brands);
 
-  final List<String> sliders;
+  final List<Brand> brands;
 }
 
 final class SliderProductFailure extends SliderProductState {

@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
+import '../model/slider_product_model.dart';
+
 class CircleCategoryItem extends StatelessWidget {
-  final String title;
-  final String imagePath;
-  const CircleCategoryItem({super.key, required this.title, required this.imagePath});
+  const CircleCategoryItem({
+    super.key,
+    required this.brand,
+  });
+
+  final Brand brand;
 
   @override
   Widget build(BuildContext context) {
@@ -26,14 +31,22 @@ class CircleCategoryItem extends StatelessWidget {
                 ),
               ],
             ),
-            child: Center(
-              child: Image.asset(imagePath)
+            child: ClipOval(
+              child: Image.network(
+                brand.image ?? '',
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const Icon(Icons.image),
+              ),
             ),
           ),
           SizedBox(height: 8.h),
           Text(
-            title,
-            style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w500),
+            brand.name ?? '',
+            style: TextStyle(
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w500,
+            ),
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

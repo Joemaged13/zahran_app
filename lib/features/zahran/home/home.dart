@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:zahran_app/features/zahran/home/widgets/circle_category_item.dart';
 import 'package:zahran_app/features/zahran/home/widgets/home_banners.dart';
@@ -11,6 +12,8 @@ import '../../../core/theme/font_manager.dart';
 
 import '../../../core/strings/app_assets.dart';
 import 'categoryItem.dart';
+import 'controller/slider_product_cubit.dart';
+import 'model/slider_product_model.dart';
 
 class Home extends StatelessWidget {
   const Home({super.key});
@@ -129,12 +132,53 @@ class Home extends StatelessWidget {
                   ),
                 ),
                  HomeBanners(),
-                SectionHeader(title: 'Top Cateogries', onShowMore: () {  },) ,
-                SizedBox(
-                  height: 100.h,
-                  child: ListView.builder(itemBuilder:(context,index){
-                    return CircleCategoryItem(title: 'Laptobs', imagePath: 'assets/images/Image.png',) ;
-                  } , scrollDirection: Axis.horizontal,itemCount: 5,),
+                SectionHeader(
+                  title: 'Top Categories',
+                  onShowMore: () {},
+                ),
+
+                BlocProvider(
+                  create: (_) => SliderProductCubit()..getSliderImages(),
+                  child: BlocBuilder<SliderProductCubit, SliderProductState>(
+                    builder: (context, state) {
+                      if (state is SliderProductLoading) {
+                        return const Center(
+                          child: CircularProgressIndicator(),
+                        );
+                      }
+
+                      if (state is SliderProductFailure) {
+                        return Center(
+                          child: Text(state.message),
+                        );
+                      }
+
+                      if (state is! SliderProductSuccess) {
+                        return const SizedBox();
+                      }
+
+                      final List<Brand> brands = state.brands;
+
+                      if (brands.isEmpty) {
+                        return const Center(
+                          child: Text('No Categories'),
+                        );
+                      }
+
+                      return SizedBox(
+                        height: 100.h,
+                        child: ListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: brands.length,
+                          itemBuilder: (context, index) {
+                            return CircleCategoryItem(
+                              brand: brands[index],
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
                 ),
                 SizedBox(height: 10.h,) ,
                 SectionHeader(title: 'View Our Range Of Categories', onShowMore: () {  },) ,
